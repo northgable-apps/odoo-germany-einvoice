@@ -30,7 +30,7 @@ Your customer, a public authority's portal or the KoSIT validator sends back a c
 | [BR-IC-02](#a-delivery-to-another-eu-country-without-the-customers-vat-number) | [...] "Intra-community supply" shall contain the Seller VAT Identifier (BT-31) or the Seller tax representative VAT identifier (BT-63) and the Buyer VAT identifier (BT-48). | A tax-free EU delivery, and the customer's VAT number is missing | 17 to 20 |
 | [BR-DE-18](#cash-discount-skonto-is-missing-in-the-xrechnung) | Skonto Zeilen in [...] müssen diesem regulärem Ausdruck entsprechen: [...] Die Informationen zur Gewährung von Skonto müssen wie folgt im Element "Payment terms" (BT-20) übermittelt werden: [...] | The line with the cash discount is not written the way the rule wants it | 17 to 20 |
 | [BR-29](#odoo-17-a-wrong-billing-period-in-every-zugferd-file) | If both Invoicing period start date (BT-73) and Invoicing period end date (BT-74) are given then the Invoicing period end date (BT-74) shall be later or equal to the Invoicing period start date (BT-73). | Odoo 17 writes your payment terms as a billing period | 17 |
-| [BR-FXEXT-CO-32](#zugferd-unit-prices-with-more-than-two-decimals) (a warning of ZUGFeRD's own rules, not of the KoSIT validator) | For each invoice line (BG-25) [...] the absolute value of (Invoice line net amount (BT-131) - (Item net price (BT-146 [...] | ZUGFeRD: the unit price was cut to two decimals | 17 to 20 |
+| [BR-FXEXT-CO-32](#zugferd-unit-prices-with-more-than-two-decimals) (a warning of ZUGFeRD 2.6, which applies from 4 January 2027; not of the KoSIT validator) | For each invoice line (BG-25) [...] the absolute value of (Invoice line net amount (BT-131) - (Item net price (BT-146 [...] | ZUGFeRD: the unit price is rounded to two decimals, after a discount for example | 17 to 20 |
 
 ### UBL-SR-53: the customer has no VAT number
 
@@ -93,7 +93,7 @@ Odoo 18, 19 and 20 create every new contact without an e-invoice format. Odoo 19
 2. Open the contact, tab "Invoicing". If the field is still missing, open the contact a second time.
 3. Under "eInvoice format" choose "Germany (ZUGFeRD)" for companies, "Germany (XRechnung)" for public authorities and whoever asks for it. The contact needs a country, too: without one, Odoo writes no valid e-invoice and doesn't say so.
 
-In Odoo 17 the contact gets its format by itself, but the e-invoice goes out only when the box with the name of the format is ticked in the window "Send & Print", and after the installation it is empty. To have it ticked every time: "Configuration", "Settings" in the "Invoicing" app, "Default Sending Options", "Peppol format".
+In Odoo 17 the contact gets its format by itself, but the e-invoice is only right when the box with the name of the format is ticked in the window "Send & Print", and after the installation it is empty. Then Odoo checks nothing, and your customer gets a PDF that is no valid ZUGFeRD invoice. To have it ticked every time: "Configuration", "Settings" in the "Invoicing" app, "Default Sending Options", "Peppol format".
 
 Send, don't print: a PDF made with "Print" holds no valid e-invoice.
 
@@ -155,11 +155,17 @@ BR-DE-18 comes when the sentence stands in the same line as the # signs, or when
 
 ### ZUGFeRD: unit prices with more than two decimals
 
-1,000 screws at 0.0045 euros make 4.50 euros. The ZUGFeRD file of Odoo 18, 19 and 20 then has a unit price of 0.00. Send an XRechnung, it has the exact price, or sell per 1,000 pieces. Odoo 17: set the decimal accuracy "Product Price" to four or more digits (developer mode, Settings, Technical).
+1,000 screws at 0.0045 euros make 4.50 euros. The ZUGFeRD file of Odoo 18, 19 and 20 then has a unit price of 0.00. Discounts are hit, too, in all four versions: 19.99 euros less 3 % is 19.3903 euros, and the file says 19.39. Times 100 pieces, that no longer gives the line total. ZUGFeRD 2.6 applies from 4 January 2027 and has a new warning for it (rule BR-FXEXT-CO-32). It is a warning, not an error: the line total, the VAT and the amount to pay are right.
+
+Odoo 18, 19 and 20: send an XRechnung, it has the exact price, or sell per 100 or 1,000 pieces. Odoo 17: set the decimal accuracy "Product Price" to four or more digits (developer mode, Settings, Technical).
 
 ### Odoo 17: a wrong billing period in every ZUGFeRD file
 
 Odoo 17 writes a billing period from the invoice date to the due date into every ZUGFeRD file. Those are your payment terms, not the time of the service. No setting switches it off. The XRechnung of Odoo 17 has no such period.
+
+### ZUGFeRD 2.6 applies from 4 January 2027: what changes for Odoo?
+
+Nothing to install and no setting to change. The publishers call the new version "[fully backward compatible](https://www.ferd-net.de/en/downloads/publications/details/zugferd-26-english)", and the file doesn't say which version it was written for: it only names its profile, and the name of the profile that Odoo uses (EXTENDED) has stayed the same. One new rule can bring a warning at your customer's end: BR-FXEXT-CO-32, see [unit prices](#zugferd-unit-prices-with-more-than-two-decimals).
 
 ## Check a file yourself
 
@@ -174,6 +180,6 @@ More detail on every point, with pictures: [in English](https://northgable.app/o
 
 ## Who writes this
 
-Northgable, a brand of Viitatec Oy, Finland. We also make an add-on that checks every e-invoice in Odoo before it goes out and corrects most of what stands above: [E-Invoice Check Germany](https://kestrelworks.itch.io/e-invoice-check-germany) (149 US dollars plus VAT, once), and [a free version](https://kestrelworks.itch.io/e-invoice-check-germany-free) that checks one invoice at the press of a button. Nothing on this page needs either of them.
+Northgable, a brand of Viitatec Oy, Finland. We also make an add-on that checks every e-invoice in Odoo before it goes out and corrects most of what stands above: [E-Invoice Check Germany](https://apps.odoo.com/apps/modules/19.0/einvoice_check_germany), and [a free version](https://apps.odoo.com/apps/modules/19.0/einvoice_check_free) that checks one invoice at the press of a button. Both are in Odoo's own store, for Odoo 17 to 20. Nothing on this page needs either of them.
 
 Northgable is independent: Odoo, KoSIT and FeRD have nothing to do with this page. It is not tax advice.
