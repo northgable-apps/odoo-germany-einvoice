@@ -18,7 +18,7 @@ Your customer, a public authority's portal or the KoSIT validator sends back a c
 
 | Rule | Its text | What is behind it in Odoo | Odoo |
 |---|---|---|---|
-| [UBL-SR-53](#ubl-sr-53-the-customer-has-no-vat-number) | CompanyID (VAT Identifier) must be stated when providing the PartyTaxScheme/TaxScheme/ID. | The customer has no VAT number | 18, 19 |
+| [UBL-SR-53](#ubl-sr-53-the-customer-has-no-vat-number) | CompanyID (VAT Identifier) must be stated when providing the PartyTaxScheme/TaxScheme/ID. | The customer has no VAT number | 18, 19, older 17 |
 | [PEPPOL-EN16931-R010](#peppol-en16931-r010-ibr-080-ibr-063-the-customer-has-no-electronic-address) | Buyer electronic address MUST be provided | The customer has neither a VAT number nor an e-mail address | 17 |
 | [BR-DE-8, BR-DE-9](#br-de-8-br-de-9-br-de-10-br-de-11-city-or-zip-code-is-missing) | Das Element "Buyer city" (BT-52) / "Buyer post code" (BT-53) muss übermittelt werden. | City or ZIP code is missing in the customer's address | 17 to 20 |
 | [BR-DE-10, BR-DE-11](#br-de-8-br-de-9-br-de-10-br-de-11-city-or-zip-code-is-missing) | Das Element "Deliver to city" (BT-77) / "Deliver to post code" (BT-78) muss übermittelt werden, wenn die Gruppe "DELIVER TO ADDRESS" (BG-15) übermittelt wird. | The same in the delivery address | 17 to 20 |
@@ -34,11 +34,15 @@ Your customer, a public authority's portal or the KoSIT validator sends back a c
 
 ### UBL-SR-53: the customer has no VAT number
 
-Clubs and doctors, for example. Odoo 18 and 19 write a tax block without a number into the XRechnung. Odoo 17 and 20 don't.
+Clubs and doctors, for example. Odoo 18 and 19 write a tax block without a number into the XRechnung. Odoo 20 doesn't.
+
+Odoo 17 did it, too, until Odoo repaired it on 16 December 2026 ([odoo#307643](https://github.com/odoo/odoo/pull/307643), for 17 only). An older copy still does it, the official Docker image included: `odoo:17.0` is from 8 September 2026 (looked at on 2 January 2027). `odoo --version` shows the date of yours.
 
 1. If the customer does have a VAT number, type it into the contact. Done.
 2. If not, open the tab "Invoicing" in the contact. The electronic address stands under "Customer Invoices". Odoo has chosen "Germany VAT" there, and the number next to it is missing.
 3. Change it to "Electronic mail" and type the customer's e-mail address next to it. For a public authority choose "Germany Leitweg-ID" and type its Leitweg-ID.
+
+In Odoo 17 the group is called "Electronic Invoicing", and choosing "Electronic mail" sets the field "Format" above it back to "Factur-X (CII)", which is ZUGFeRD. Choose "XRechnung CIUS" there again if your customer needs an XRechnung.
 
 If you change the country or the VAT number of the contact later, look once more: Odoo fills this field again.
 
@@ -46,7 +50,7 @@ If you change the country or the VAT number of the contact later, look once more
 
 The contact has neither a VAT number nor an e-mail address. Odoo 18, 19 and 20 say so themselves: "Buyer Electronic Address / Endpoint ID is missing [IBR-080]." and "Buyer Electronic Address Scheme Identifier is missing [IBR-063]." Odoo 17 says nothing, only the validator notices.
 
-Type the e-mail address into the contact. In Odoo 17 and 20 that is enough. In Odoo 18 and 19 the next message is UBL-SR-53, so do steps 2 and 3 above as well.
+Type the e-mail address into the contact. In Odoo 20 that is enough, and in Odoo 17 if your copy is from 16 December 2026 or later. In Odoo 18 and 19, and in an older Odoo 17, the next message is UBL-SR-53, so do steps 2 and 3 above as well.
 
 ### BR-DE-8, BR-DE-9, BR-DE-10, BR-DE-11: city or ZIP code is missing
 
